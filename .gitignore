@@ -1,0 +1,8 @@
+private/
+local/
+.env
+.env.*
+*.pem
+*.key
+berserker-review-*.json
+berserker-review-*.sha256
