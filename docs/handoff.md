@@ -1,17 +1,33 @@
-# BERSERKER 0.1 — handoff contract
+# BERSERKER 0.2 handoff
 
-A usability layer for KUSANAGI public-source evidence. This is a new implementation, not a recovered original armor specification.
+## Inputs and scope
 
-## Local workflow
-1. Open index.html directly in a modern browser. Use the fictional example or download a KUSANAGI JSON ledger and import it explicitly.
-2. Read the selected finding and exact source fields. Nulls and missing evidence are preserved. Import rejects duplicate IDs and broken source links.
-3. Add only the user chronology and requested correction. Those statements remain separate from research findings and are not validated.
-4. Preview the draft, then download JSON and an optional SHA-256 sidecar. Do not publish private notes. The browser does not persist, upload or automatically submit anything.
+| Input | Review unit |
+| --- | --- |
+| kusanagi/0.1 | Individual finding and linked sources, table, metric, research lane, source, attachment metadata or event |
+| kusanagi/spot/0.1 | One dated market observation or the complete policy object |
+| kusanagi/evidence/0.1 | Complete evidence document including predecessor references, measurement gaps and calculations |
+| kusanagi/slm-bridge/0.1 | Complete historical comparison with both vintages |
+| Markdown | Whole memo as inert text. Links and markup do not execute. |
+| SHA-256 | Expected fingerprints for named files, checked against exact imported bytes if Web Crypto is available |
+| berserker/settings/0.1 | Optional local context labels in a settings array of distinct strings. A label asserts no event. |
 
-The packet records the hash of imported raw bytes when Web Crypto is available; the sidecar fingerprints exact exported bytes. Neither is proof of origin, lawful entitlement, completeness, authorship, notice, or performance. File storage, signing, identity, legal review and submission are separate user-controlled operations. Browser downloads remain on disk after clearing the workspace.
+A batch accepts up to 1,000 files and 20 MiB of input. A workspace also has a 20 Mi character limit. Use UTF-8 and unique basenames. Exact repeats of a named file are ignored. A conflicting name, malformed envelope, invalid checked reference or digest mismatch rejects the batch. A missing checksum target stays pending. Check the file panel for unavailable hashes. A sidecar identifies authored files only. It cannot authenticate an underlying source, author or date.
 
-## Integration boundary
-KUSANAGI is the public factfinding source. BERSERKER consumes explicit local exports and makes no automatic write to KUSANAGI. No backend, telemetry, accounts, Gmail, model API or external service is required. Static hosting may be added separately; do not upload borrower data to a hosted service or enable analytics by default. Replit deployment is not configured.
+Source IDs are scoped to their file. References in extends remain as cited, without silently joining other records. Locators identify the whole file (/) or an array position or property. Structural checks do not certify every nested assertion. JSON numbers use JavaScript precision. Keep originals for exact numeric spellings. Do not combine overlapping discrepancies or treat missing performance as zero.
 
-## Tests
-Run node test.js. Optionally supply a local KUSANAGI seed.json path. Current connector-side regression checks against the actual public KUSANAGI seed passed: imports current KUSANAGI seed; preserves observation; preserves null cash flows; separates user notes; rejects duplicate IDs; rejects broken source links; rejects unknown finding; no source mutation. Browser interaction, accessibility review, independent security review and end-to-end evidence delivery have not been tested. No eligibility or deadline calculator and no actual account reconciliation engine are included in this release.
+## Review and time
+
+Selection is manual. A queue position or a local completion mark changes no evidence status and grants no authority. A repeated claim may share a source across settings. Distinguish what circulated, what could be verified at the decision date, and what was corrected or delivered afterward. Enter dates explicitly. These fields are editable notes, with no trusted timestamp or tamper-proof history.
+
+The optional workload comparison uses the same task and human minutes for all contributors. Time saved equals unassisted time less assisted work, review and rework. Retained time also subtracts extra assignments. For example, 60 minus 20 minus 12 leaves 28 minutes. Assigning 20 more minutes leaves eight. Missing inputs leave the affected result unknown. Negative results remain visible. Record who controlled the time, what inputs were permitted and who supplied or approved new material. No permission, benefit or authorship is inferred.
+
+## Output
+
+The browser exports berserker/review-packet/0.2. Only the selected record, its linked sources where applicable, its provenance, workload and separate user additions enter the draft. The optional sidecar fingerprints the exact downloaded JSON including its final newline. The legacy Node packet function remains available for 0.1 callers. Drafts do not round-trip as evidence imports.
+
+Notes, review order and completion state are session-only. Clearing cannot remove downloaded files or the original inputs embedded in a portable edition. No user data is sent to KUSANAGI. Filing, publication, signing and sharing are separate decisions.
+
+## Verification
+
+Against [KUSANAGI 5473c305](https://github.com/phillipberetta/kusanagi/tree/5473c305bd9a6f5e07ad4242dc717885d744ec9f), the snapshot build read 168 files, exposed 199 review units including 162 Markdown memos and matched two supplied checksums. Local Chromium checks covered batch rejection, note isolation, ordering, preview invalidation, signed differences in minutes, inert markup, narrow-screen layout and exact exported file hashes. No independent accessibility or security audit was performed.

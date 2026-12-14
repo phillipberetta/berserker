@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>BERSERKER · Evidence review</title>
+<style>
+:root{color-scheme:dark;--base:#111413;--panel:#191d1b;--field:#121614;--line:#364038;--ink:#f2f0e8;--muted:#bac4ba;--gold:#ffcb80;--green:#9adac1;--mono:ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:24px 3vw 60px}
+header,.bar,.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,.bar{justify-content:space-between}
+header{padding:0 0 16px;border-bottom:1px solid var(--line)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,3vw,32px);letter-spacing:.11em;line-height:1.3}
+h2{font:600 clamp(23px,2vw,32px)/1.22 Georgia,serif;margin:12px 0 16px;max-width:44ch}
+h3{font-size:15px;color:var(--green);margin:20px 0 4px}
+p{margin:6px 0}
+small,.muted,.hint{color:var(--muted);font-size:14px}
+.tag{font:600 12px/1.6 var(--mono);text-transform:uppercase;letter-spacing:.09em;color:var(--gold)}
+.safe{color:var(--green)}
+button,select,input,textarea,.picker{padding:10px 13px;font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:6px;max-width:100%;min-width:0}
+button,.picker{font-size:14px;cursor:pointer;font-weight:600}
+button:disabled{opacity:.48;cursor:default}
+button:enabled:hover,.picker:hover,select:hover{border-color:var(--gold)}
+:focus-visible,.picker:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.primary{background:var(--gold);color:#231b12;border-color:transparent}
+.picker input{position:absolute;width:1px;height:1px;opacity:0;padding:0}
+label{font-size:14px;font-weight:600;display:block}
+textarea,input,select{width:100%;font-size:16px;font-weight:400}
+textarea{resize:vertical;min-height:92px;display:block}
+label input,label textarea{margin-top:5px}
+.grid{display:grid;grid-template-columns:minmax(280px,31%) minmax(0,1fr);gap:22px;align-items:start}
+aside,article{min-width:0;border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere;background:var(--panel)}
+aside{padding:16px;position:sticky;top:12px}
+article{padding:clamp(16px,2.4vw,34px)}
+#status{padding:12px 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+#status.error{color:#ffad98}
+#tabs{display:flex;margin-bottom:12px;gap:6px}
+#tabs button{flex:1}
+button[aria-pressed=true]{background:#27392f;border-color:var(--green);color:var(--green)}
+#kind{margin-top:8px}
+#list{overflow:auto;max-height:calc(100vh - 335px);min-height:100px;padding:4px}
+#list button{display:block;border-radius:4px;width:100%;text-align:left;background:none;border:1px solid transparent;border-bottom-color:var(--line);padding:12px 10px;font-size:15px}
+#list button[aria-current=true]{background:#373126;border-color:#816844}
+#list button:hover{border-color:var(--gold)}
+#list span{display:block;font:12px/1.5 var(--mono);color:var(--muted);margin-bottom:4px}
+#list button[aria-current=true] span{color:var(--gold)}
+#status,#count,.hint{line-height:1.45}
+#count{margin:10px 0 4px}
+details{border-top:1px solid var(--line);margin:16px 0 0;padding-top:12px}
+summary{color:var(--gold);cursor:pointer;font-weight:600}
+pre{background:var(--field);padding:14px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 var(--mono);max-height:54vh;overflow:auto}
+#facts div{white-space:pre-wrap;max-width:82ch}
+#facts details summary{font-size:15px;color:var(--muted)}
+#facts .memo{max-height:58vh;overflow:auto;padding:0 10px 0 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+#timeResult{font-weight:600;color:var(--green);margin:12px 0}
+#origin{margin:10px 0;font:13px/1.5 var(--mono);color:var(--muted)}
+#digest,#manifestInfo{font:13px/1.55 var(--mono);color:var(--muted);white-space:pre-wrap}
+#empty{padding:30px 0}
+#handoff{margin-top:22px;border-top:1px solid var(--line);padding-top:20px}
+#hashStatus{font:13px/1.5 var(--mono);color:var(--muted)}
+[hidden]{display:none!important}
+@media(max-width:820px){.grid,.split{grid-template-columns:1fr}.grid{gap:12px}aside{position:static}#list{max-height:210px}main{padding-top:16px}.row{gap:6px}#list button{padding:9px}#list span{font-size:11px}header .row{width:100%}}
+</style></head>
+<body><main>
+<header><div><h1>BERSERKER</h1><div class="tag safe">Evidence review &nbsp; / &nbsp; Offline · 0.2</div></div>
+<div class="row"><label class="picker primary">Add files<input id="file" type="file" multiple accept=".json,.md,.sha256"></label>
+<button id="demo">Fictional example</button><button id="clear">Clear workspace</button></div></header>
+<div id="status" role="status">Choose KUSANAGI JSON, Markdown or SHA-256 files. No uploads or automatic saves.</div>
+<div class="grid">
+<aside aria-label="Record browser">
+<div id="tabs"><button id="all" aria-pressed="true">All records</button><button id="mine" aria-pressed="false">My list · 0</button></div>
+<input id="search" type="search" aria-label="Search records" placeholder="Search title, text or source">
+<select id="kind" aria-label="Filter record type"><option value="">All types</option></select>
+<p id="count" class="muted" role="status">No records</p>
+<div id="list" aria-label="Records"></div>
+<p class="hint" id="listHint">Choose the order yourself. Your list never refills automatically.</p>
+<details><summary>File checks</summary><div id="manifestInfo">No checksums loaded.</div></details>
+</aside>
+<article>
+<div id="empty"><div class="tag">Local workspace</div><h2>Choose a record to review</h2>
+<p>Pick a ledger, spot snapshot, evidence file or memo. You can select an entire batch, including its checksum file.</p>
+<p class="muted">Only the selected record and its notes go into your draft. Closing the page clears your work. Save drafts privately.</p></div>
+<div id="record" hidden>
+<div class="bar"><span id="badge" class="tag"></span><div class="row">
+<button id="pin">Add to my list</button><button id="earlier">Move up</button><button id="finish">Finish review</button></div></div>
+<h2 id="title" tabindex="-1"></h2><div id="origin"></div>
+<div id="facts"></div>
+<details><summary>File provenance</summary><p id="digest"></p></details>
+<div id="notes">
+<details><summary>Chronology and correction</summary>
+<p class="hint">Private notes for this record only. Leave unresolved questions blank. Omit unnecessary identifiers.</p>
+<div class="split">
+<label>Events and supporting records<textarea id="chronology"></textarea></label>
+<label>Requested correction or review<textarea id="requestedCorrection"></textarea></label>
+<label>Claimed entitlement and basis<textarea id="entitlement"></textarea></label>
+<label>Recorded transaction<textarea id="transaction"></textarea></label>
+<label>Evidence of performance<textarea id="performance"></textarea></label>
+</div></details>
+<details><summary>Authority and circulation</summary>
+<p class="hint">Use the evidence available at each step. A repeated report may trace back to a single source.</p>
+<div class="split">
+<label>Claimed authority and supporting evidence<textarea id="authorityClaim"></textarea></label>
+<label>Message, audience and source chain<textarea id="circulation"></textarea></label>
+<label>Decision and contemporaneous authorization<textarea id="decision"></textarea></label>
+<label>Later notice or correction and actual delivery<textarea id="later"></textarea></label>
+</div>
+<p class="hint">Record dates with time zones where known. A later statement cannot establish earlier authorization on its own.</p>
+</details>
+<details><summary>Attribution and workload</summary>
+<p class="hint">Keep new work separate from the source. Identify who made each addition and who, if anyone, approved it.</p>
+<div class="split">
+<label>Human or AI contribution<textarea id="attribution"></textarea></label>
+<label>Input permissions and decision authority<textarea id="authority"></textarea></label>
+<label>New material or interpretation<textarea id="supplement"></textarea></label>
+<label>Who controls the time saved?<textarea id="recipient"></textarea></label>
+</div>
+<h3>Human minutes for the same task</h3>
+<p class="hint">Count each minute once. Use zero for none and leave unknowns blank. Include everyone who takes on work.</p>
+<div class="split">
+<label>Without assistance<input id="baseline" inputmode="numeric"></label>
+<label>With assistance, before review<input id="assisted" inputmode="numeric"></label>
+<label>Review and rework<input id="review" inputmode="numeric"></label>
+<label>Extra work assigned<input id="reassigned" inputmode="numeric"></label>
+</div><p id="timeResult" role="status"></p>
+</details></div>
+<div id="handoff"><div class="tag">Private handoff</div>
+<p class="muted">Check the draft before sharing. Nothing is filed or saved automatically. Notes and review order disappear when you close this page.</p>
+<div class="row"><button id="preview" class="primary">Preview draft</button><button id="download" disabled>Download JSON</button><button id="manifest" disabled>Download SHA-256</button></div>
+<p id="hashStatus" role="status"></p><pre id="output" hidden tabindex="0" aria-label="Draft preview"></pre>
+</div></div></article></div></main>
+<script>
+/* ENGINE */
+/* APP */
+</script></body></html>
